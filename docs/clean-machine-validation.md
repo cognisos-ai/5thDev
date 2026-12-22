@@ -1,119 +1,45 @@
 # Clean-machine beta validation
 
-This is the shortest useful test of what a new FifthDev user receives. It is
-deliberately written so results from an old MCP process, retained conversation,
-or development checkout do not get mistaken for the published beta.
+Use a disposable project and a fresh OS user or isolated test machine to confirm what a new 5thDev Fabric MCP user receives.
 
-## Use a clean environment
-
-Prefer a new operating-system user, disposable VM, or machine that has never run
-Fabric. Use a small disposable git project rather than a private production
-repository for the first test.
-
-Do not uninstall another user's setup, delete `~/.fabric`, clear an OS keychain,
-or reuse an old agent conversation just to make the test look clean.
-
-Record:
+## 1. Record your environment
 
 ```bash
 node --version
-npm view @cognisos/fabric-mcp@beta-candidate version dist.shasum dist.integrity
+npm view @cognisos/fabric-mcp@beta version dist.integrity
 ```
 
-Node.js must be 20.18.1 or newer.
+Use Node.js 20.18.1 or newer, a supported macOS or Linux environment, a supported coding agent and a 5thDev account. Linux requires an unlocked system keyring. See the [Quickstart](https://docs.5thdev.ai/start/quickstart) for platform details.
 
-## Install
-
-Run from the disposable project:
+## 2. Set up and verify
 
 ```bash
-npx -y @cognisos/fabric-mcp@beta-candidate setup
+cd /path/to/test-project
+npx -y @cognisos/fabric-mcp@beta setup
+npx -y @cognisos/fabric-mcp@beta doctor
 ```
 
-The browser authorization must load, sign-in must complete, and the terminal
-must receive the callback. Do not manually rewrite the generated callback URL
-or connector registration.
+Complete the browser sign-in if requested, wait for setup to report success, and check doctor in the same project. If setup fails, preserve the output before retrying. Keep existing Fabric data and credentials intact while diagnosing the problem.
 
-Then run:
+Fully restart your client and open a fresh conversation. Ask the agent to report Fabric and Fractal status for the test project.
 
-```bash
-npx -y @cognisos/fabric-mcp@beta-candidate doctor
-```
+## 3. Exercise real workflows
 
-Keep the sanitized output. A passing setup should not require recursive
-permissions changes, manual keychain surgery, or deleting Fabric state.
+1. Ask the agent to find a real symbol and explain its callers or dependencies. Verify the source locations against the checkout.
+2. Ask for the potential impact of a change and the affected tests.
+3. Tell the agent to remember a non-sensitive test fact. Confirm the save succeeded.
+4. Close the conversation and open a fresh one in the same project. Ask for the fact and its supporting reference.
+5. If a second compatible agent is connected to the same Fabric, repeat the recall check in that agent.
+6. Ask the agent to leave a handoff and check that a fresh conversation can retrieve it.
 
-## Remove retained-session ambiguity
+Record the actual results and any unsupported or unavailable operation. A passing connection check establishes readiness. The separate memory and code exercises establish whether the workflows worked.
 
-1. Fully quit the MCP client being tested.
-2. Confirm no old Fabric/Indexer process is being reused accidentally.
-3. Restart exactly one client.
-4. Open a brand-new conversation.
-5. Ask the agent to list the Fabric, Fractal, and Shared Fabric tools it can see.
+## Optional plugin check
 
-Installing a package does not replace the tool list already held by an existing
-conversation.
-
-## Exercise real value
-
-Use a small project containing a few functions, one interface, one caller, and a
-test. Ask the agent to:
-
-1. report Fabric status and freshness;
-2. find a deliberately misspelled or partial symbol name;
-3. explain what calls that symbol and what could break if it changes;
-4. return a bounded slice of relevant context;
-5. find the interface or contract implemented by the symbol;
-6. add a small file, wait for the watcher, and prove the new symbol becomes
-   queryable without a manual reindex command;
-7. restart the client and prove the same project identity and useful results are
-   still available;
-8. begin and finish one Fractal session, then verify the next new conversation
-   can recover the intentionally recorded decision.
-
-Record positive results as well as failures. An empty response or denied action
-is not proof unless a corresponding positive control worked first.
+Follow the [Fabric Agent plugin guide](https://docs.5thdev.ai/integrations/fabric-agent-plugin). For Cursor's repository candidate, use **Customize → From GitHub Repository** with the official 5thDev repository. Record the client and plugin versions and confirm the plugin appears in the client. Open a new conversation and repeat the Fabric status and code lookup checks. Client support for native lifecycle observation must be verified separately.
 
 ## Report a failure
 
-Open a [GitHub issue](https://github.com/cognisos-ai/5thDev/issues) with:
+Open a [GitHub issue](https://github.com/cognisos-ai/5thDev/issues) with your package version, operating system, architecture, Node.js version, coding client, failing step, sanitized output and whether you used a fresh conversation.
 
-- package version and registry integrity;
-- operating system and architecture;
-- Node.js version;
-- the exact command that failed;
-- the last successful stage;
-- sanitized `doctor` output;
-- whether the client and conversation were newly restarted.
-
-Never attach API keys, OAuth codes, bearer tokens, keychain contents, private
-source, full environment dumps, or unredacted registration files.
-
-## Cursor repository-install check
-
-This check is separate from the local MCP setup above. Use a fresh Cursor
-session in a small test repository with a healthy Fabric MCP connector. Record
-the Cursor version, the 5thDev repository commit, and the installed Fabric Agent
-version before making capability claims.
-
-1. In Cursor Customize, choose **From GitHub Repository** and import the
-   published `https://github.com/cognisos-ai/5thDev` repository. Install
-   `fabric-agent` at a chosen user or project scope. A copied package under
-   `~/.cursor/plugins/local` does not exercise this path.
-2. Confirm Cursor lists the installed plugin, its skill, and its hook entries.
-   This establishes discovery, not execution.
-3. In a new session, ask for a read-only Fabric status, symbol lookup, and
-   impact explanation in the test repository. Verify the returned project
-   scope and freshness against the checkout. Do not count a source-only unit
-   test or an empty query as the positive control.
-4. For an opt-in native-hook check, launch Cursor with
-   `FABRIC_AGENT_LIFECYCLE_LOG=1` and set `FABRIC_AGENT_CURSOR_LOG_DIR` to a
-   dedicated absolute directory owned by the current user with mode `0700`.
-   Trigger a harmless session and tool event, then inspect the resulting
-   `fabric-agent-events-v1.jsonl` for expected event types and absence of
-   prompts, tool payloads, file paths, and credentials. Logging is off without
-   both settings; remove the test directory separately after inspection.
-5. Record any missing hooks, install errors, stale marketplace revisions, or
-   account-policy restrictions as unproven. Do not infer public Cursor approval,
-   full lifecycle coverage, Fabric Recorded, Evidence Complete, or Fabric
-   Verified from a successful install.
+Keep credentials, tokens, private source, environment dumps and private project details out of public issue reports. See [Support](../SUPPORT.md) or [Security](../SECURITY.md) for sensitive reports.
