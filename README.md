@@ -11,176 +11,128 @@
 <p align="center">
   <a href="https://5thdev.ai">Website ↗</a> ·
   <a href="https://docs.5thdev.ai">Docs ↗</a> ·
-  <a href="#try-the-local-beta">Try the beta</a> ·
+  <a href="#try-the-local-beta">Try Fabric MCP</a> ·
   <a href="https://github.com/cognisos-ai/5thDev/issues">Feedback ↗</a>
 </p>
 
-Agents are remarkably capable. The hard part is keeping them grounded when the
-work gets long, branches move, and more than one agent touches the same system.
+**Make every agent your best agent.**
 
-**5thDev is the reliability layer we are building for that problem.** Fabric,
-our first product, gives supported agents durable context, local code
-intelligence, and governed workflows so each session does not have to start
-from zero.
+5thDev gives coding agents persistent project memory, code intelligence and continuity. When you open a fresh conversation, switch agents or return to a project after a week, the context you saved can still be useful: what was decided, why it matters, what changed, and where to pick up next.
 
-This repository is the public front door for the product: what is available,
-how to try it, and where to report what does not work. The production source
-remains private.
+Work in 5thDev Studio or connect Fabric to the coding agent you already use.
 
 <p align="center">
-  <img src="./assets/5thdev-github-features.png" alt="Evolving context that compounds. Provenance chain like no other. Continuity: shared, persistent context. Auditability: a provenance chain. Governance: rules future agents inherit." width="100%">
+  <img src="./assets/5thdev-github-features.png" alt="5thDev project memory, provenance, continuity and governance" width="100%">
 </p>
 
-## What you can use today
+## Get started
 
-The current beta runs locally and connects to the MCP clients you already use.
-It builds a local understanding of your project, keeps that understanding fresh,
-and exposes focused tools for querying code, tracing impact, checking contracts,
-understanding recent changes, and carrying useful context between agent
-sessions.
+| | 5thDev Studio | Fabric MCP beta |
+| --- | --- | --- |
+| Best for | Managing and reviewing agent work in a visual workspace | Working directly in your terminal or editor |
+| Platform | Apple Silicon macOS | Supported macOS and Linux |
+| Setup | [Download Studio](https://5thdev.ai/download/studio) | [Install Fabric MCP](#try-the-local-beta) |
+| Guide | [Studio Getting Started](https://docs.5thdev.ai/studio/getting-started) | [Fabric MCP Quickstart](https://docs.5thdev.ai/start/quickstart) |
 
-- **Local first.** Your local code index stays on your machine.
-- **Works where you work.** Setup detects supported MCP clients and registers
-  the verified local connector.
-- **Evidence over confidence.** Status, provenance, governance, and health
-  checks are part of the product surface—not an afterthought.
-- **One shared context layer.** Code intelligence and session continuity are
-  available to different supported agents without maintaining another pile of
-  hand-written context files.
+### 5thDev Studio
 
-We are still closing the full release-proof path around the current candidate.
-That is why the command below uses the explicit `beta-candidate` channel rather
-than pretending the older `latest` tag is current.
+1. Download and install the signed Mac app from [5thdev.ai](https://5thdev.ai/download/studio).
+2. Sign in to 5thDev, open **Settings → Setup**, and create your local Fabric.
+3. Connect your coding agent, choose a project and start a workstream.
 
-## Try the local beta
+Use the [External Agents guide](https://docs.5thdev.ai/studio/external-agents) to connect local Claude Code or Codex sessions to Studio's Fabric through Studio's managed setup.
 
-You need Node.js **20.18.1 or newer** and a supported macOS, Linux, or Windows
-machine.
+### Try the local beta
 
-From the project you want Fabric to understand:
+You need Node.js **20.18.1 or newer**, a 5thDev account, a compatible coding client and a project on macOS or supported Linux. On Linux, setup requires an unlocked system keyring.
+
+From your project directory:
 
 ```bash
-npx -y @cognisos/fabric-mcp@0.2.0-rc.56.5 setup
+npm view @cognisos/fabric-mcp dist-tags --json
+npx -y @cognisos/fabric-mcp@beta setup
 ```
 
-Complete the browser sign-in, then run:
+Complete browser sign-in if requested and let indexing finish. Then run:
 
 ```bash
-npx -y @cognisos/fabric-mcp@0.2.0-rc.56.5 doctor
+npx -y @cognisos/fabric-mcp@beta doctor
 ```
 
-Restart the MCP client you want to use and begin a **new conversation**. Existing
-conversations can retain an older tool list even after a correct installation.
+Restart your coding client and open a fresh conversation. Confirm that the Fabric connector is connected. See the [Quickstart](https://docs.5thdev.ai/start/quickstart) for supported platforms, troubleshooting and a cross-session memory check.
 
-For a repeatable fresh-machine check, use the
-[clean-machine validation guide](./docs/clean-machine-validation.md).
+### Fabric Agent plugin (optional)
 
-## ChatGPT and Codex Fabric Agent Plugin
+Fabric Agent adds workflow guidance for memory, continuity and evidence review to the existing authenticated Fabric MCP connector. Complete the MCP setup first.
 
-Fabric Agent `0.2.1` is packaged for the universal OpenAI plugin surface shared
-by supported ChatGPT and Codex experiences. The public candidate contains the
-shared governed-work skill and opt-in Codex lifecycle hooks; Fabric MCP remains
-a separate, authenticated prerequisite.
-
-```bash
-codex plugin marketplace add cognisos-ai/5thDev
-codex plugin add fabric-agent@5thdev
-```
-
-Start a new conversation after installation. Repository publication is not a
-claim that the candidate has been accepted into OpenAI's public plugin
-directory, and installing on the web does not deploy local hook scripts. The
-package's `PROVENANCE.json` binds its contents to the exact private
-release-authority source revision and file digests.
-
-## Claude Code Fabric Agent Plugin
-
-Fabric Agent adds governed-work classification, evidence-status language, and
-continuity guidance to Claude Code. Version `0.2.1` includes status, continuity,
-and governance commands plus opt-in metadata-only lifecycle observation across
-session, prompt, tool, completion, subagent, and compaction boundaries. It uses
-your separately installed Fabric MCP `0.2.0-rc.56.5` and does not install
-another MCP server.
+**Claude Code**
 
 ```bash
 claude plugin marketplace add cognisos-ai/5thDev
 claude plugin install fabric-agent@5thdev
 ```
 
-Restart Claude Code after installation so the skill and Fabric tools are
-discovered together. Lifecycle observation is off by default and can be enabled
-from Fabric Agent's settings in `/plugin`. When enabled, it writes only
-allowlisted event metadata to Claude's local plugin-data directory; prompts,
-tool payloads and responses, transcripts, paths, file contents, errors, and
-credentials are excluded.
+**Codex**
 
-The public package is a deterministic export from the private release-authority
-repository; its `PROVENANCE.json` records the exact source revision and file
-digests. See the plugin's
-[capability matrix](./plugins/claude/fabric-agent/contracts/claude-capability-matrix.md)
-for its implemented and explicitly absent controls.
+```bash
+codex plugin marketplace add cognisos-ai/5thDev
+codex plugin add fabric-agent@5thdev
+```
 
-## Cursor Fabric Agent Plugin
+**Cursor** (repository candidate)
 
-The Cursor package is a source candidate exported from Prod_Fabric. It includes
-the shared Fabric Agent skill and opt-in, metadata-only Cursor lifecycle hooks;
-Fabric MCP must be installed and authenticated separately. Its
-[`PROVENANCE.json`](./plugins/cursor/fabric-agent/PROVENANCE.json) records the
-exact source revision and file digests. Publication in this repository does not
-mean that Cursor has listed or approved it in its public marketplace.
+Open **Customize → From GitHub Repository**, enter `https://github.com/cognisos-ai/5thDev`, and install `fabric-agent` at user or project scope.
 
-To test the solo-user repository path, open **Customize → From GitHub
-Repository**, enter `https://github.com/cognisos-ai/5thDev`, and install
-**fabric-agent** at user or project scope. Start a new Cursor session in a
-project where Fabric MCP is already healthy. A team marketplace is not needed
-for this test. See the
-[clean-machine validation guide](./docs/clean-machine-validation.md) for the
-checks that distinguish repository installation from native hook execution.
-Do not treat an export or local copy as proof that the GitHub-repository path
-works.
+Start a fresh session after installation. These are repository-distributed packages. Client marketplace approval and hook execution are subject to the installed client and package. Optional Fabric Agent lifecycle observation is off by default and records only allowed event metadata when enabled.
 
-## Local Fabric and Hosted Fabric
+[Plugin guide](https://docs.5thdev.ai/integrations/fabric-agent-plugin) · [Claude Code](https://docs.5thdev.ai/integrations/claude-code) · [Codex](https://docs.5thdev.ai/integrations/codex) · [Cursor](https://docs.5thdev.ai/integrations/cursor)
 
-| | Local Fabric — available in beta | Hosted / Shared Fabric — in development |
-|---|---|---|
-| Best for | Developers working with agents in a local codebase | People and teams who need shared, governed context without managing a local setup |
-| Authority | Local project state and local stores | Tenant- and organization-scoped cloud authority |
-| Source handling | Local indexing; source does not leave the machine as part of ordinary local indexing | Explicit, policy-controlled ingestion and sharing boundaries |
-| Status | Available through `beta-candidate` | Not presented here as a finished product |
+## What you can do
 
-The goal is not to turn the local database into a cloud service. Local and
-hosted modes should share product contracts while using storage and access
-models appropriate to where they run. Sync and team sharing will be explicit,
-permissioned actions—not a silent upload of local memory.
+| Workflow | Ask your agent |
+| --- | --- |
+| Remember a decision | “Save why we chose cursor-based pagination for this API, with the relevant sources.” |
+| Resume work | “Recall the previous handoff for this project. What was completed and what should we do next?” |
+| Understand code | “Find the authentication check and explain its dependencies and the tests we should run before changing it.” |
+| Correct context | “The deployment window changed to Friday. Update the previous decision and identify which record it replaces.” |
+| Review evidence | “Show the checks that actually ran, the results and any remaining uncertainty.” |
 
-## What we would like tested
+Try this yourself: save a non-sensitive fact in a test project, close your conversation and ask for the same fact in a new session. If you have two supported agents connected to that Fabric, try the same question in the other agent. [More workflows](https://docs.5thdev.ai/use-cases).
 
-If you are trying the beta, the most useful feedback is ordinary product use:
+## How 5thDev works
 
-1. Does setup and browser authorization complete cleanly?
-2. Does `doctor` pass without manual filesystem or keychain repair?
-3. Can an agent find a real symbol, explain its dependencies, and stay within a
-   requested context budget?
-4. After restarting the client, does the project remain healthy and useful?
-5. When something fails, is the diagnostic specific enough to act on?
+Your agent can retrieve relevant project knowledge, use code intelligence to understand the current checkout, and save useful decisions and handoffs as it works. Over time, the next session has access to context that would otherwise have to be reconstructed.
 
-Please open an [issue](https://github.com/cognisos-ai/5thDev/issues) with the
-package version, operating system, Node.js version, failing stage, and sanitized
-`doctor` output. Never post API keys, credentials, private source, or unredacted
-environment values.
+- **Fabric** preserves project memory, including decisions, facts, corrections and handoffs.
+- **Fractal** provides the memory and continuity capabilities available to connected agents.
+- **Code intelligence** helps agents find the relevant code, understand relationships and assess potential impact.
+- **5thDev Studio and agent integrations** provide access to these capabilities through your development workflow.
 
-## Release evidence
+Local project memory and indexing run on your machine. Sign-in, enabled telemetry and explicit sharing can involve online services. Your coding agent and its provider also have their own permissions and data handling.
 
-Signed Liminal/Fractal runtime binaries and their verification evidence live in
-[`cognisos-ai/liminal-releases`](https://github.com/cognisos-ai/liminal-releases).
-That repository is deliberately narrow: it is a distribution and evidence
-channel, not the general FifthDev product repository.
+[Read how 5thDev works](https://docs.5thdev.ai/start/how-fabric-fits).
 
-## Support and security
+## Product availability
 
-- Product questions and setup problems: [Support](./SUPPORT.md)
-- Sensitive security reports: [Security policy](./SECURITY.md)
-- Product documentation: [docs.5thdev.ai](https://docs.5thdev.ai)
+| Experience | Availability |
+| --- | --- |
+| 5thDev Studio | Public signed Apple Silicon Mac app |
+| Fabric MCP | Account-gated public beta |
+| Fabric Agent | Repository-distributed plugin for Fabric MCP |
+| Standalone 5thDev engine | Private Apple Silicon preview |
+| Shared Fabric and team coordination | In development and private qualification |
+
+Shared Fabric is designed for approved, permissioned team knowledge across people and agents. The broader coordination experience is designed to help agents hand off assignments and report outcomes. The current public Fabric MCP beta has a limited explicit package-sharing workflow where enabled for an account. See [Product availability](https://docs.5thdev.ai/start/availability).
+
+## Feedback and support
+
+- [Documentation](https://docs.5thdev.ai/) for installation, supported clients and feature usage.
+- [Clean-machine validation](./docs/clean-machine-validation.md) for a repeatable beta setup check.
+- [GitHub issues](https://github.com/cognisos-ai/5thDev/issues) for setup problems and product feedback. Include your package version, OS, agent, failing stage and sanitized diagnostic output. Keep credentials, private source and personal information out of issue reports.
+- [Support](./SUPPORT.md) and [Security policy](./SECURITY.md) for private assistance and sensitive reports.
+- [Studio releases](https://github.com/cognisos-ai/fabric-studio-releases/releases) and [Fabric MCP releases](https://www.npmjs.com/package/@cognisos/fabric-mcp) for official distribution.
+
+This repository is the public product home and distribution point for repository plugins. The 5thDev production engine and infrastructure are proprietary.
 
 ---
 
